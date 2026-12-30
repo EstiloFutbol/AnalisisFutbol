@@ -34,4 +34,24 @@ BEGIN
   ASSERT r->>'error' IS NOT NULL;
 END $$;
 
+-- 4) Saldo insuficiente: devuelve el mensaje exacto (no «Error al procesar la apuesta»)
+-- Usa un usuario y un partido abiertos ya existentes; si no hay, avisa y no falla.
+DO $$
+DECLARE r json; v_uid uuid; v_bal numeric; v_match int;
+BEGIN
+  SELECT id, balance INTO v_uid, v_bal FROM public.user_profiles WHERE balance IS NOT NULL LIMIT 1;
+  SELECT id INTO v_match FROM public.matches
+   WHERE home_goals IS NULL AND away_goals IS NULL AND match_date > CURRENT_DATE + 1
+     AND home_odds IS NOT NULL AND draw_odds IS NOT NULL AND away_odds IS NOT NULL
+   LIMIT 1;
+  IF v_uid IS NULL OR v_match IS NULL THEN
+    RAISE NOTICE 'Prueba 4 omitida: no hay usuario o partido abierto con cuotas';
+    RETURN;
+  END IF;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_uid, 'role', 'authenticated')::text, true);
+  r := public.place_bet(v_match, 'home', v_bal + 1000);
+  ASSERT r->>'error' = format('Saldo insuficiente. Tu saldo: %s monedas.', round(v_bal)),
+         'mensaje de saldo insuficiente incorrecto: ' || coalesce(r->>'error', 'NULL');
+END $$;
+
 ROLLBACK;

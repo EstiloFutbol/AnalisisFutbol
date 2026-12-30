@@ -163,7 +163,7 @@ BEGIN
     END IF;
     IF v_balance < p_stake THEN
         RETURN json_build_object(
-            'error', format('Saldo insuficiente. Tu saldo: %.0f monedas.', v_balance)
+            'error', format('Saldo insuficiente. Tu saldo: %s monedas.', round(v_balance))
         );
     END IF;
 

@@ -67,7 +67,7 @@ jobs:
           claude_args: >-
             --model sonnet
             --max-turns 40
-            --allowedTools "${{ env.REVIEW_TOOLS }}"
+            --allowedTools "Skill,${{ env.REVIEW_TOOLS }}"
             --append-system-prompt "Antes de empezar, lee y sigue ${{ env.BOT_RULES }} (stack, comandos y Normas para los bots). Escribe en español. Termina tu comentario final en la issue con un bloque ```json con exactamente estas claves: {\"estado\":\"hecho|bloqueado\",\"resumen\":\"1-2 frases\",\"pr\":\"URL o vacío\",\"como_probar\":\"1-3 frases\",\"checks\":[{\"comando\":\"npm test\",\"resultado\":\"ok|fallo|no_ejecutado\"}],\"riesgos\":\"1 frase o Ninguno\",\"dudas\":[]}."
 
   revisor:
@@ -128,7 +128,7 @@ jobs:
           claude_args: >-
             --model sonnet
             --max-turns 25
-            --allowedTools "Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),${{ env.REVIEW_TOOLS }}"
+            --allowedTools "Skill,Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),${{ env.REVIEW_TOOLS }}"
           prompt: |
             Repositorio: ${{ github.repository }} · PR número ${{ env.PR }}.
             Eres el Revisor/a de código y QA de la empresa. Lee ${{ env.BOT_RULES }} y sigue su sección
